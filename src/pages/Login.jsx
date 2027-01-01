@@ -145,6 +145,15 @@ export default function Login() {
         </form>
 
         <div className="mt-8 text-center text-sm text-slate-500">
+          <nav aria-label="Documentos legais" className="mb-3 flex items-center justify-center gap-2">
+            <Link to="/termos" className="font-semibold text-orange-600 transition hover:text-orange-700">
+              Termos de Uso
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/privacidade" className="font-semibold text-orange-600 transition hover:text-orange-700">
+              Política de Privacidade
+            </Link>
+          </nav>
           <p>Powered by <span className="font-bold text-orange-500">AllTech Solutions</span></p>
         </div>
 
