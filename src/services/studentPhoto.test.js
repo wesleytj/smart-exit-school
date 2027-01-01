@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canUseStudentPhoto,
   matchCarometroFiles,
   studentInitials,
   studentPhotoPath,
@@ -13,6 +14,23 @@ describe('studentPhoto', () => {
     assert.match(validateStudentPhotoFile({ type: 'image/gif', size: 1000 }).message, /JPG/);
     assert.match(validateStudentPhotoFile({ type: 'image/png', size: 3 * 1024 * 1024 }).message, /2 MB/);
     assert.ok(validateStudentPhotoFile(null));
+  });
+
+  it('foto só nos planos Premium e Diamond', () => {
+    assert.equal(canUseStudentPhoto('Premium'), true);
+    assert.equal(canUseStudentPhoto('premium'), true);
+    assert.equal(canUseStudentPhoto('DIAMOND'), true);
+    assert.equal(canUseStudentPhoto('Diamond'), true);
+    // Valores gravados no banco: pro = Premium, enterprise = Diamond.
+    assert.equal(canUseStudentPhoto('pro'), true);
+    assert.equal(canUseStudentPhoto('enterprise'), true);
+    assert.equal(canUseStudentPhoto('Basic'), false);
+    assert.equal(canUseStudentPhoto('basic'), false);
+    assert.equal(canUseStudentPhoto('Trial'), false);
+    assert.equal(canUseStudentPhoto('Trial (Teste 14 dias)'), false);
+    assert.equal(canUseStudentPhoto(''), false);
+    assert.equal(canUseStudentPhoto(null), false);
+    assert.equal(canUseStudentPhoto(undefined), false);
   });
 
   it('monta caminho por escola e aluno', () => {

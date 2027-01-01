@@ -18,12 +18,12 @@ Documentação das regras de negócio do sistema, derivada exclusivamente do com
 
 | Plano | Identificador | Recursos |
 |-------|---------------|----------|
-| Basic | `"Basic"` | Monitor, cancelamento, alunos, turmas, portões, anos letivos, import CSV, telão TV com áudio |
-| Premium | `"Premium"` | Basic + whitelabel (logo/cores), dark mode, relatórios (placeholder) |
+| Basic | `"Basic"` | Monitor, cancelamento, alunos, turmas, portões, anos letivos, import CSV, telão TV com áudio, sem foto do aluno |
+| Premium | `"Premium"` | Basic + foto do aluno (carômetro) no painel e no telão, whitelabel (logo/cores), dark mode, relatórios (placeholder) |
 | Diamond | `"Diamond"` | Premium + API key, idioma, fleet (placeholder) |
 | Trial | `"Trial (Teste 14 dias)"` | Selecionável no admin; sem lógica de expiração automática |
 
-Plano legado `"Pro"` é automaticamente convertido para `"Basic"`.
+No banco, Premium é gravado como `pro` e Diamond como `enterprise` (ver `schoolService`/`tenantAccess`); Trial é gravado como `basic`. A foto do aluno segue esse gate: `premium`/`pro` e `diamond`/`enterprise` liberam, Basic/Trial não. Em downgrade para Basic, as fotos existentes não são apagadas, apenas deixam de ser exibidas e usadas enquanto a escola estiver no Basic.
 
 ### 1.3 Status da instituição
 

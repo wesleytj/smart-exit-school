@@ -1,6 +1,8 @@
 import { studentRepository } from '../repositories/studentRepository.js';
 import {
   STUDENT_PHOTO_BUCKET,
+  STUDENT_PHOTO_PLAN_MESSAGE,
+  canUseStudentPhoto,
   matchCarometroFiles,
   studentPhotoPath,
   validateStudentPhotoFile
@@ -33,7 +35,8 @@ export const studentPhotoService = {
     return data.signedUrl;
   },
 
-  async uploadPhoto(schoolId, student, file) {
+  async uploadPhoto(schoolId, student, file, plan) {
+    if (!canUseStudentPhoto(plan)) return { data: null, error: new Error(STUDENT_PHOTO_PLAN_MESSAGE) };
     const invalid = validateStudentPhotoFile(file);
     if (invalid) return { data: null, error: invalid };
     if (!schoolId || !student?.id) return { data: null, error: new Error('Aluno inválido.') };
@@ -57,7 +60,8 @@ export const studentPhotoService = {
     return { data: { ...data, photoPath: path }, error: null };
   },
 
-  async removePhoto(schoolId, student) {
+  async removePhoto(schoolId, student, plan) {
+    if (!canUseStudentPhoto(plan)) return { data: null, error: new Error(STUDENT_PHOTO_PLAN_MESSAGE) };
     if (!schoolId || !student?.id) return { data: null, error: new Error('Aluno inválido.') };
     const supabase = await db();
     if (student.photoPath) {
@@ -72,13 +76,16 @@ export const studentPhotoService = {
   },
 
   // Importação em lote do carômetro: casa pela matrícula no nome do arquivo.
-  async importCarometro(schoolId, students, files) {
+  async importCarometro(schoolId, students, files, plan) {
+    if (!canUseStudentPhoto(plan)) {
+      return { imported: [], unmatched: [], duplicates: [], failed: (files || []).map((file) => ({ file, student: null, error: new Error(STUDENT_PHOTO_PLAN_MESSAGE) })) };
+    }
     const { matched, unmatched, duplicates } = matchCarometroFiles(files, students);
     const imported = [];
     const failed = [];
 
     for (const { file, student } of matched) {
-      const result = await this.uploadPhoto(schoolId, student, file);
+      const result = await this.uploadPhoto(schoolId, student, file, plan);
       if (result.error) failed.push({ file, student, error: result.error });
       else imported.push({ file, student });
     }

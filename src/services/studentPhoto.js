@@ -10,6 +10,18 @@ export const STUDENT_PHOTO_TYPES = {
   'image/webp': 'webp'
 };
 
+// Foto do aluno é recurso Premium/Diamond (decisão de Wesley, 2027-01-01).
+// No banco, Premium é gravado como "pro" e Diamond como "enterprise"
+// (ver schoolService/tenantAccess); Trial cai em Basic. Basic não tem foto.
+const STUDENT_PHOTO_PLANS = new Set(['premium', 'diamond', 'pro', 'enterprise']);
+
+export const STUDENT_PHOTO_PLAN_MESSAGE =
+  'A foto do aluno é um recurso dos planos Premium e Diamond. Faça upgrade para enviar ou importar fotos do carômetro.';
+
+export function canUseStudentPhoto(plan) {
+  return STUDENT_PHOTO_PLANS.has(String(plan ?? '').trim().toLowerCase());
+}
+
 export function validateStudentPhotoFile(file) {
   if (!file) return new Error('Selecione uma imagem.');
   if (!STUDENT_PHOTO_TYPES[file.type]) {

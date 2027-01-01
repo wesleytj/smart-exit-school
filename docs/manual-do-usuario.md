@@ -155,9 +155,11 @@ Ana Costa;5º Ano B
 
 Confira a lista importada em **Gestão de Alunos** antes do primeiro dia.
 
-### Foto do aluno (carômetro)
+### Foto do aluno (carômetro) — planos Premium e Diamond
 
-A foto do aluno aparece no painel e no telão, junto do nome completo,
+A foto do aluno é um recurso dos planos **Premium** e **Diamond**. No
+plano **Basic**, a saída opera com nome completo, turma e portão, sem
+foto. Nos planos com foto, ela aparece no painel e no telão, junto do nome completo,
 para a equipe identificar sem erro. Ela é opcional: sem foto, o sistema
 mostra as iniciais do nome.
 
@@ -258,7 +260,7 @@ corredor ou sala.
    ele não é uma página pública).
 3. Deixe a tela aberta e o volume ligado.
 
-Quando um aluno é chamado, o telão mostra a foto (quando cadastrada),
+Quando um aluno é chamado, o telão mostra a foto (planos Premium e Diamond, quando cadastrada),
 o nome completo, a turma e o portão,
 toca um aviso sonoro e anuncia por voz. As chamadas são anunciadas uma
 de cada vez, na ordem.

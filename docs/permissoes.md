@@ -110,6 +110,7 @@ O acesso do Super Admin ao domínio operacional da escola ocorre exclusivamente 
 | Configurações (dados cadastrais) | ✅ Leitura |
 | Histórico e Relatórios de Saídas (P1) | ✅ Consulta, filtros e CSV nativo liberados |
 | Rotas & Estou Chegando | 🔒 Bloqueado — tela upgrade |
+| Foto do aluno (carômetro) | 🔒 Bloqueado — recurso Premium/Diamond |
 | Whitelabel (logo/cores) | 🔒 Overlay bloqueio |
 | Dark mode | 🔒 Bloqueado |
 | API Key / Idioma | 🔒 Bloqueado (overlay Diamond) |
@@ -120,6 +121,7 @@ O acesso do Super Admin ao domínio operacional da escola ocorre exclusivamente 
 | Recurso | Acesso |
 |---------|--------|
 | Tudo do Basic | ✅ |
+| Foto do aluno (carômetro) no painel e no telão | ✅ |
 | Whitelabel (logo + cores) | ✅ |
 | Dark mode | ✅ |
 | Histórico e Relatórios de Saídas (P1) | ✅ Consulta, filtros e CSV nativo liberados (dashboards preditivos 🚧) |

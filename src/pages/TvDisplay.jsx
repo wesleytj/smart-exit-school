@@ -156,7 +156,7 @@ export default function TvDisplay() {
               <div className="bg-white dark:bg-[#1a1a1a] border-2 border-primary rounded-3xl p-6 flex items-center justify-between shadow-lg animate-in slide-in-from-top-4 fade-in duration-500 transition-colors duration-300">
                 <div className="flex items-center gap-8">
                   
-                  <StudentPhoto name={currentCall.name} photoPath={currentCall.photoPath} className="w-40 h-40" textClassName="text-5xl" />
+                  {isPremium && <StudentPhoto name={currentCall.name} photoPath={currentCall.photoPath} className="w-40 h-40" textClassName="text-5xl" />}
                   
                   <div className="flex flex-col gap-3">
                     <h2 className="text-slate-900 dark:text-white font-black text-5xl tracking-tight mb-2 transition-colors">{currentCall.name}</h2>
@@ -201,9 +201,11 @@ export default function TvDisplay() {
                     {student.time}
                   </div>
                   
-                  <div className="mb-4">
-                    <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-20 h-20" textClassName="text-2xl" />
-                  </div>
+                  {isPremium && (
+                    <div className="mb-4">
+                      <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-20 h-20" textClassName="text-2xl" />
+                    </div>
+                  )}
                   
                   <h4 className="text-slate-900 dark:text-white font-bold text-center leading-tight mb-1 truncate w-full px-2 transition-colors" title={student.name}>
                     {student.name}

@@ -20,7 +20,7 @@ import ExitReportsSection from "../components/ExitReportsSection.jsx"
 import { studentService } from "../services/studentService.js"
 import StudentPhoto from "../components/StudentPhoto.jsx"
 import { studentPhotoService } from "../services/studentPhotoService.js"
-import { validateStudentPhotoFile } from "../services/studentPhoto.js"
+import { canUseStudentPhoto, validateStudentPhotoFile } from "../services/studentPhoto.js"
 import { academicGroupService } from "../services/academicGroupService.js"
 import { schoolYearService } from "../services/schoolYearService.js"
 import { availableStudents, pickupService } from "../services/pickupService.js"
@@ -71,6 +71,7 @@ export default function InstitutionPanel() {
   // SEÇÃO 2: ESTADOS GLOBAIS E DE SESSÃO
   // ==================================================================
   const [school, setSchool] = useState(null);
+  const canStudentPhoto = canUseStudentPhoto(school?.plan);
   const [activeTab, setActiveTab] = useState("monitor");
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -647,7 +648,8 @@ export default function InstitutionPanel() {
       const photoResult = await studentPhotoService.uploadPhoto(
         authorizedSchool.id,
         { id: result.data.id, photoPath: current?.photoPath || null },
-        studentPhotoFile
+        studentPhotoFile,
+        school?.plan
       );
       if (photoResult.error) {
         setStudentsError(`Aluno salvo, mas a foto não foi enviada: ${photoResult.error.message || "erro desconhecido"}`);
@@ -661,7 +663,7 @@ export default function InstitutionPanel() {
   async function handleRemoveStudentPhoto(student) {
     setStudentsSaving(true);
     setStudentsError("");
-    const result = await studentPhotoService.removePhoto(authorizedSchool.id, student);
+    const result = await studentPhotoService.removePhoto(authorizedSchool.id, student, school?.plan);
     setStudentsSaving(false);
     if (result.error) {
       setStudentsError(result.error.message || "Não foi possível remover a foto.");
@@ -677,7 +679,7 @@ export default function InstitutionPanel() {
     setStudentsSaving(true);
     setStudentsError("");
     setCarometroReport("");
-    const report = await studentPhotoService.importCarometro(authorizedSchool.id, persistedStudents, files);
+    const report = await studentPhotoService.importCarometro(authorizedSchool.id, persistedStudents, files, school?.plan);
     setStudentsSaving(false);
     const lines = [
       `${report.imported.length} foto(s) importada(s).`,
@@ -1080,7 +1082,7 @@ export default function InstitutionPanel() {
                     .map(student => (
                       <div key={student.id} className="flex justify-between items-center p-3 hover:bg-slate-50 dark:hover:bg-[#2a2a2a] border border-slate-100 dark:border-[#2a2a2a] rounded-xl transition">
                         <div className="flex items-center gap-3">
-                          <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />
+                          {canStudentPhoto && <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />}
                           <div>
                             <p className="font-bold text-slate-800 dark:text-white">{student.name}</p>
                             <p className="text-xs text-slate-500 font-medium">{student.grade}</p>
@@ -1470,6 +1472,7 @@ export default function InstitutionPanel() {
                     {studentGroupChoices.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
                   </select>
                 </div>
+                {canStudentPhoto ? (
                 <div className="flex items-end gap-3">
                   <StudentPhoto
                     name={studentFormName || "Aluno"}
@@ -1500,6 +1503,11 @@ export default function InstitutionPanel() {
                     <p className="text-xs text-slate-400 mt-1">JPG, PNG ou WebP, até 2 MB. Opcional.</p>
                   </div>
                 </div>
+                ) : (
+                <div className="flex items-end">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs">A foto do aluno é um recurso dos planos <strong>Premium</strong> e <strong>Diamond</strong>. No plano Basic, a saída usa nome completo, turma e portão.</p>
+                </div>
+                )}
                 <button type="submit" disabled={studentsSaving || activeGroups.length === 0} className={`font-bold py-3 px-6 rounded-xl transition shadow-lg text-white hover:opacity-90 disabled:opacity-50 ${editingStudentId ? 'bg-secondary' : 'bg-primary'}`}>
                   {editingStudentId ? "Salvar" : "Adicionar"}
                 </button>
@@ -1508,8 +1516,14 @@ export default function InstitutionPanel() {
 
             <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-slate-200 dark:border-[#2a2a2a] shadow-sm p-6 mb-8">
               <h3 className="font-bold text-slate-800 dark:text-white mb-1">Importar fotos do carômetro</h3>
-              <p className="text-sm text-slate-500 mb-3">Selecione as fotos dos alunos de uma vez. O sistema casa cada arquivo com o aluno pela matrícula no nome do arquivo, por exemplo <strong>202600123.jpg</strong>. Alunos sem matrícula cadastrada não são casados.</p>
-              <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={studentsSaving} onChange={handleCarometroImport} className="text-sm text-slate-600 dark:text-slate-300" />
+              {canStudentPhoto ? (
+                <>
+                  <p className="text-sm text-slate-500 mb-3">Selecione as fotos dos alunos de uma vez. O sistema casa cada arquivo com o aluno pela matrícula no nome do arquivo, por exemplo <strong>202600123.jpg</strong>. Alunos sem matrícula cadastrada não são casados.</p>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={studentsSaving} onChange={handleCarometroImport} className="text-sm text-slate-600 dark:text-slate-300" />
+                </>
+              ) : (
+                <p className="text-sm text-slate-500">Recurso dos planos <strong>Premium</strong> e <strong>Diamond</strong>. Faça upgrade para importar o carômetro da escola e exibir a foto do aluno no painel e no telão.</p>
+              )}
               {carometroReport && <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">{carometroReport}</p>}
             </div>
 
@@ -1544,14 +1558,14 @@ export default function InstitutionPanel() {
                   <div key={student.id} className={`p-4 flex justify-between items-center hover:bg-slate-50 dark:hover:bg-[#2a2a2a] ${selectedStudents.includes(student.id) ? 'bg-slate-50 dark:bg-[#2a2a2a]' : ''}`}>
                     <div className="flex items-center gap-4">
                       <input type="checkbox" checked={selectedStudents.includes(student.id)} onChange={() => handleToggleStudent(student.id)} className="w-4 h-4 cursor-pointer accent-primary" />
-                      <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />
+                      {canStudentPhoto && <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />}
                       <div>
                         <p className="font-bold text-slate-800 dark:text-white">{student.name}</p>
                         <p className="text-sm text-slate-500">{student.grade || "Sem turma"}{student.academicYear ? ` • Ano: ${student.academicYear}` : ""}{student.studentIdentifier ? ` • Matrícula: ${student.studentIdentifier}` : ""} • {student.status === "active" ? "Ativo" : "Inativo"}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      {student.photoPath && (
+                      {canStudentPhoto && student.photoPath && (
                         <button onClick={() => handleRemoveStudentPhoto(student)} disabled={studentsSaving} className="px-3 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#333333] rounded-lg transition">
                           Remover foto
                         </button>
