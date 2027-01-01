@@ -9,7 +9,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '
 const SUPABASE_JWT_SECRET =
   Deno.env.get('SUPABASE_JWT_SECRET') ??
   Deno.env.get('JWT_SECRET') ??
-  'super-secret-jwt-token-with-at-least-32-characters-long';
+  '';
 
 async function sha256(text: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(text);
@@ -27,6 +27,14 @@ function generateRawToken(): string {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
+  }
+
+  // Fail closed: never operate without the configured signing secret.
+  if (!SUPABASE_JWT_SECRET) {
+    return new Response(
+      JSON.stringify({ error: 'Configuração de segurança ausente no servidor. Contate o suporte.' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
   if (req.method !== 'POST') {

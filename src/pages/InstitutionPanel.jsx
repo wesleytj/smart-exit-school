@@ -5,7 +5,7 @@ import {
   Search, Plus, Trash2, MapPin, CheckCircle, XCircle,
   Bell, Megaphone, Pencil, UploadCloud,
   FileText, Lock, TrendingUp, Palette, Image as ImageIcon,
-  Globe, Key, Building, DoorOpen, ShieldAlert, RefreshCw, Calendar, UserCheck,
+  Globe, Key, Building, DoorOpen, Calendar, UserCheck,
   AlertCircle, AlertTriangle, Loader2, X
 } from "lucide-react"
 
@@ -43,7 +43,6 @@ import {
   dismissCancelFeedback
 } from "../services/cancelCallDialog.js"
 import { themeService } from "../services/themeService"
-import { storageClient } from "../services/storageClient"
 import { schoolOpsStore } from "../services/schoolOpsStore"
 import { pickOperationalState, toPanelSchool } from "../services/tenantAccess"
 import { useTenantSession } from "../hooks/useTenantSession"
@@ -451,12 +450,6 @@ export default function InstitutionPanel() {
     navigate("/login");
   }
 
-  async function handleResetSystem() {
-    if (window.confirm("🚨 ATENÇÃO: Isso vai apagar TODAS as turmas, alunos e portões de TODOS os perfis. O sistema voltará ao estado original de fábrica. Tem certeza?")) {
-      await storageClient.clearAll();
-      window.location.reload();
-    }
-  }
 
   // --- Funções de Whitelabel (Cores e Logo) ---
   const handleSaveColors = () => {
@@ -1854,20 +1847,6 @@ export default function InstitutionPanel() {
                 </div>
               </div>
 
-              {/* 5. DANGER ZONE: RESET DE FÁBRICA */}
-              <div className="p-6 border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-900/10 rounded-2xl col-span-2 mt-4">
-                <h3 className="text-lg font-bold text-red-800 dark:text-red-400 flex items-center gap-2 mb-2">
-                  <ShieldAlert size={20} />
-                  Zona de Perigo
-                </h3>
-                <p className="text-sm text-red-600 dark:text-red-300 mb-4">
-                  Atenção: Ao resetar o sistema, você apagará permanentemente todos os alunos, turmas e portões cadastrados. O sistema voltará a ter apenas os 3 perfis iniciais de teste.
-                </p>
-                <button onClick={handleResetSystem} className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-lg flex items-center gap-2 transition">
-                  <RefreshCw size={18} />
-                  Resetar Sistema
-                </button>
-              </div>
 
             </div>
           </div>
