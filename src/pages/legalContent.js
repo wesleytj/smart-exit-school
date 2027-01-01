@@ -148,13 +148,16 @@ export const LEGAL_PAGES = {
       },
       {
         heading: 'Retenção',
+        paragraphs: [
+          'Os prazos abaixo foram aprovados por Wesley em 2027-01-01, pendentes apenas de revisão jurídica.',
+        ],
         bullets: [
           'Cadastro de aluno/turma: vínculo/ano letivo e até 12 meses após encerramento do vínculo ou contrato.',
           'Histórico de saídas: arquivo por 2 anos do evento, depois exclusão ou anonimização.',
           'Convites encerrados: até 12 meses após o status final.',
           'Conta desativada: até 12 meses, salvo registros de segurança/auditoria.',
           'Suporte, incidentes e pedidos de titulares: 5 anos.',
-          'Backups: eliminação no ciclo contratado, proposto em até 30 dias após a exclusão principal.',
+          'Backups: eliminação no ciclo contratado, em até 30 dias após a exclusão principal.',
         ],
       },
       {
