@@ -151,6 +151,7 @@ export function mapActiveCall(row) {
     studentId: student?.id || enrollment?.student_id || null,
     enrollmentId: row.student_enrollment_id,
     name: student?.full_name || '',
+    photoPath: student?.photo_path || null,
     grade: activeAssignment?.academic_groups?.name || '',
     gateId: row.gate_id,
     gateName: row.gates?.name || '',

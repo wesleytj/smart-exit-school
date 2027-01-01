@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { Clock, GraduationCap, MapPin, User, Volume2 } from "lucide-react"
+import { Clock, GraduationCap, MapPin, Volume2 } from "lucide-react"
+import StudentPhoto from "../components/StudentPhoto.jsx"
 import { pickupService, splitActiveQueue } from "../services/pickupService.js"
 import { themeService } from "../services/themeService"
 import { schoolOpsStore } from "../services/schoolOpsStore"
@@ -155,11 +156,7 @@ export default function TvDisplay() {
               <div className="bg-white dark:bg-[#1a1a1a] border-2 border-primary rounded-3xl p-6 flex items-center justify-between shadow-lg animate-in slide-in-from-top-4 fade-in duration-500 transition-colors duration-300">
                 <div className="flex items-center gap-8">
                   
-                  {isPremium && (
-                    <div className="w-40 h-40 bg-slate-100 dark:bg-[#2a2a2a] border border-slate-200 dark:border-[#333333] rounded-2xl flex items-center justify-center shrink-0 overflow-hidden transition-colors">
-                      <User size={80} className="text-slate-300 dark:text-slate-500" />
-                    </div>
-                  )}
+                  {isPremium && <StudentPhoto name={currentCall.name} photoPath={currentCall.photoPath} className="w-40 h-40" textClassName="text-5xl" />}
                   
                   <div className="flex flex-col gap-3">
                     <h2 className="text-slate-900 dark:text-white font-black text-5xl tracking-tight mb-2 transition-colors">{currentCall.name}</h2>
@@ -205,12 +202,12 @@ export default function TvDisplay() {
                   </div>
                   
                   {isPremium && (
-                    <div className="w-20 h-20 bg-slate-100 dark:bg-[#2a2a2a] border border-slate-200 dark:border-[#333333] rounded-xl flex items-center justify-center overflow-hidden mb-4 transition-colors">
-                      <User size={40} className="text-slate-300 dark:text-slate-500" />
+                    <div className="mb-4">
+                      <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-20 h-20" textClassName="text-2xl" />
                     </div>
                   )}
                   
-                  <h4 className={`text-slate-900 dark:text-white font-bold text-center leading-tight mb-1 truncate w-full px-2 transition-colors ${!isPremium ? 'mt-4 text-lg' : ''}`} title={student.name}>
+                  <h4 className="text-slate-900 dark:text-white font-bold text-center leading-tight mb-1 truncate w-full px-2 transition-colors" title={student.name}>
                     {student.name}
                   </h4>
                   

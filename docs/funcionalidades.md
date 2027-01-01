@@ -194,6 +194,7 @@ Mapeamento completo do estado atual, organizado por perfil de usuário.
 | Relógio e data (pt-BR) | ✅ |
 | Sincronização da fila | ✅ Polling a cada 5 segundos contra `public.pickup_events`; sem Realtime |
 | Fullscreen (clique no header) | ✅ |
+| Foto do aluno (carômetro) | ✅ Premium/Diamond; Basic sem foto |
 | Whitelabel (logo/cores) | ✅ Premium/Diamond |
 | Dark mode | ✅ (lê `@SmartExit:darkMode`) |
 | Áudio no telão | ✅ Anúncio sonoro inteligente: chime harmônico (Web Audio API) + síntese de voz (Web Speech API), fila sequencial e debounce |

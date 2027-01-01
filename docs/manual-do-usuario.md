@@ -155,6 +155,29 @@ Ana Costa;5º Ano B
 
 Confira a lista importada em **Gestão de Alunos** antes do primeiro dia.
 
+### Foto do aluno (carômetro) — planos Premium e Diamond
+
+A foto do aluno é um recurso dos planos **Premium** e **Diamond**. No
+plano **Basic**, a saída opera com nome completo, turma e portão, sem
+foto. Nos planos com foto, ela aparece no painel e no telão, junto do nome completo,
+para a equipe identificar sem erro. Ela é opcional: sem foto, o sistema
+mostra as iniciais do nome.
+
+- **Um a um:** em **Gestão de Alunos**, ao cadastrar ou editar o aluno,
+  escolha a foto em **Foto do aluno (carômetro)** e salve. Para trocar,
+  edite o aluno e escolha outra foto. Para apagar, use **Remover foto**
+  na lista de alunos.
+- **Em lote, pelo carômetro da escola:** em **Importar fotos do
+  carômetro**, selecione todas as fotos de uma vez. O sistema casa cada
+  arquivo com o aluno pela **matrícula no nome do arquivo** (ex.:
+  `202600123.jpg`). Por isso, cadastre a matrícula dos alunos antes e
+  nomeie os arquivos com ela. Ao final, o sistema mostra quantas fotos
+  entraram e quais arquivos ficaram sem aluno correspondente ou
+  duplicados.
+- Formatos aceitos: **JPG, PNG ou WebP**, até **2 MB** por foto.
+- As fotos ficam guardadas de forma privada, visíveis só para a equipe
+  da própria escola.
+
 ### Passo 6 — Convidar a equipe
 
 Convide secretaria e portaria (veja a seção 6) e confirme que cada
@@ -237,7 +260,8 @@ corredor ou sala.
    ele não é uma página pública).
 3. Deixe a tela aberta e o volume ligado.
 
-Quando um aluno é chamado, o telão mostra o nome, a turma e o portão,
+Quando um aluno é chamado, o telão mostra a foto (planos Premium e Diamond, quando cadastrada),
+o nome completo, a turma e o portão,
 toca um aviso sonoro e anuncia por voz. As chamadas são anunciadas uma
 de cada vez, na ordem.
 
