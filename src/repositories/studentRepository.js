@@ -1,4 +1,4 @@
-const STUDENT_COLUMNS = 'id, school_id, student_identifier, full_name, birth_date, status, external_id, created_at, updated_at';
+const STUDENT_COLUMNS = 'id, school_id, student_identifier, full_name, status, external_id, created_at, updated_at';
 
 async function db() {
   const { supabase } = await import('../lib/supabase.js');

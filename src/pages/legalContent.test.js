@@ -18,6 +18,8 @@ test('legal content is honest about pickup verification and placeholders', () =>
   assert.match(terms, /não cadastra nem verifica responsáveis/);
   assert.match(privacy, /escola é a controladora/);
   assert.match(privacy, /Não usamos cookies de publicidade/);
+  assert.match(privacy, /Não pedimos data de nascimento/);
+  assert.match(terms, /nome completo do aluno/);
   assert.match(terms, /\[PREENCHER:/);
   assert.match(privacy, /\[PREENCHER:/);
 });

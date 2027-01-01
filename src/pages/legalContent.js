@@ -23,7 +23,7 @@ export const LEGAL_PAGES = {
           'Cada funcionário deve usar sua própria conta e proteger sua senha.',
           'A escola deve convidar apenas pessoas autorizadas, atribuir o papel adequado, revisar acessos e desativar contas sem vínculo.',
           'Em computador compartilhado, encerre a sessão ao terminar.',
-          'A tela de TV exibe nome do aluno, turma e portão; a escola deve instalá-la em local adequado.',
+          'A tela de TV exibe nome completo do aluno, turma e portão, para identificação sem erro na saída; a escola deve instalá-la em local adequado, voltada à comunidade escolar.',
         ],
       },
       {
@@ -100,11 +100,10 @@ export const LEGAL_PAGES = {
         bullets: [
           'Nome completo, turma, nível, turno e ano letivo.',
           'Identificador ou matrícula escolar, se a escola optar por informar.',
-          'Data de nascimento somente se a escola optar por informar e tiver justificativa.',
           'Portão, status da chamada e horários de chamada, conclusão ou cancelamento.',
         ],
         paragraphs: [
-          'Não pedimos foto, CPF, RG, endereço, dados de saúde ou biometria do aluno para a chamada de saída. A TV da escola pode mostrar nome, turma e portão durante a chamada.',
+          'Não pedimos data de nascimento, foto, CPF, RG, endereço, dados de saúde ou biometria do aluno para a chamada de saída. A TV da escola mostra nome completo, turma e portão durante a chamada, para que aluno e equipe identifiquem a chamada sem erro.',
         ],
       },
       {
