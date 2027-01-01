@@ -6,7 +6,7 @@ const ACTIVE_CALL_COLUMNS = [
   'status',
   'called_at',
   'gates(id, name)',
-  'student_enrollments(id, student_id, students(id, full_name), student_group_assignments(status, academic_groups(name)))'
+  'student_enrollments(id, student_id, students(id, full_name, photo_path), student_group_assignments(status, academic_groups(name)))'
 ].join(', ');
 
 const EVENT_COLUMNS = 'id, school_id, student_enrollment_id, gate_id, status, called_at, completed_at, cancelled_at';

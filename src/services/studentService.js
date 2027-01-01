@@ -78,6 +78,7 @@ function toView(student, enrollment, assignment, group) {
     name: student.full_name,
     studentIdentifier: student.student_identifier,
     birthDate: student.birth_date,
+    photoPath: student.photo_path ?? null,
     status: student.status,
     enrollmentId: enrollment?.id ?? null,
     schoolYearId: enrollment?.school_year_id ?? null,

@@ -18,6 +18,9 @@ import SchoolYearsSection from "../components/SchoolYearsSection.jsx"
 import TeamManagementSection from "../components/TeamManagementSection.jsx"
 import ExitReportsSection from "../components/ExitReportsSection.jsx"
 import { studentService } from "../services/studentService.js"
+import StudentPhoto from "../components/StudentPhoto.jsx"
+import { studentPhotoService } from "../services/studentPhotoService.js"
+import { validateStudentPhotoFile } from "../services/studentPhoto.js"
 import { academicGroupService } from "../services/academicGroupService.js"
 import { schoolYearService } from "../services/schoolYearService.js"
 import { availableStudents, pickupService } from "../services/pickupService.js"
@@ -103,6 +106,9 @@ export default function InstitutionPanel() {
   const [studentsLoading, setStudentsLoading] = useState(true);
   const [studentsSaving, setStudentsSaving] = useState(false);
   const [studentsError, setStudentsError] = useState("");
+  const [studentPhotoFile, setStudentPhotoFile] = useState(null);
+  const [studentPhotoPreview, setStudentPhotoPreview] = useState("");
+  const [carometroReport, setCarometroReport] = useState("");
 
   // --- 3.5 Monitor de Saída ---
   const [monitorSearch, setMonitorSearch] = useState("");
@@ -637,8 +643,50 @@ export default function InstitutionPanel() {
       return;
     }
 
+    if (studentPhotoFile && result.data?.id) {
+      const photoResult = await studentPhotoService.uploadPhoto(
+        authorizedSchool.id,
+        { id: result.data.id, photoPath: current?.photoPath || null },
+        studentPhotoFile
+      );
+      if (photoResult.error) {
+        setStudentsError(`Aluno salvo, mas a foto não foi enviada: ${photoResult.error.message || "erro desconhecido"}`);
+      }
+    }
+
     await reloadPersistedStudents();
     handleCancelStudentEdit();
+  }
+
+  async function handleRemoveStudentPhoto(student) {
+    setStudentsSaving(true);
+    setStudentsError("");
+    const result = await studentPhotoService.removePhoto(authorizedSchool.id, student);
+    setStudentsSaving(false);
+    if (result.error) {
+      setStudentsError(result.error.message || "Não foi possível remover a foto.");
+      return;
+    }
+    await reloadPersistedStudents();
+  }
+
+  async function handleCarometroImport(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (files.length === 0) return;
+    setStudentsSaving(true);
+    setStudentsError("");
+    setCarometroReport("");
+    const report = await studentPhotoService.importCarometro(authorizedSchool.id, persistedStudents, files);
+    setStudentsSaving(false);
+    const lines = [
+      `${report.imported.length} foto(s) importada(s).`,
+      report.unmatched.length ? `Sem aluno correspondente: ${report.unmatched.map((f) => f.name).join(", ")}` : "",
+      report.duplicates.length ? `Duplicadas ignoradas: ${report.duplicates.map((d) => d.file.name).join(", ")}` : "",
+      report.failed.length ? `Falhas: ${report.failed.map((f) => f.file.name).join(", ")}` : ""
+    ].filter(Boolean);
+    setCarometroReport(lines.join(" "));
+    await reloadPersistedStudents();
   }
 
   function handleEditStudentClick(student) {
@@ -652,6 +700,8 @@ export default function InstitutionPanel() {
   }
 
   function handleCancelStudentEdit() {
+    setStudentPhotoFile(null);
+    setStudentPhotoPreview("");
     setStudentFormName("");
     setStudentFormBirthDate("");
     setStudentFormIdentifier("");
@@ -1029,9 +1079,12 @@ export default function InstitutionPanel() {
                     .filter(s => s.name.toLowerCase().includes(monitorSearch.toLowerCase()) || (s.grade || "").toLowerCase().includes(monitorSearch.toLowerCase()))
                     .map(student => (
                       <div key={student.id} className="flex justify-between items-center p-3 hover:bg-slate-50 dark:hover:bg-[#2a2a2a] border border-slate-100 dark:border-[#2a2a2a] rounded-xl transition">
-                        <div>
-                          <p className="font-bold text-slate-800 dark:text-white">{student.name}</p>
-                          <p className="text-xs text-slate-500 font-medium">{student.grade}</p>
+                        <div className="flex items-center gap-3">
+                          <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />
+                          <div>
+                            <p className="font-bold text-slate-800 dark:text-white">{student.name}</p>
+                            <p className="text-xs text-slate-500 font-medium">{student.grade}</p>
+                          </div>
                         </div>
                         <div className="flex items-center gap-3">
                           <div className="flex flex-col items-end">
@@ -1417,10 +1470,47 @@ export default function InstitutionPanel() {
                     {studentGroupChoices.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
                   </select>
                 </div>
+                <div className="flex items-end gap-3">
+                  <StudentPhoto
+                    name={studentFormName || "Aluno"}
+                    photoPath={editingStudent?.photoPath}
+                    photoUrl={studentPhotoPreview}
+                    className="w-14 h-14"
+                  />
+                  <div>
+                    <label htmlFor="student-photo" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Foto do aluno (carômetro)</label>
+                    <input
+                      id="student-photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        const invalid = file ? validateStudentPhotoFile(file) : null;
+                        if (invalid) {
+                          setStudentsError(invalid.message);
+                          e.target.value = "";
+                          return;
+                        }
+                        setStudentsError("");
+                        setStudentPhotoFile(file);
+                        setStudentPhotoPreview(file ? URL.createObjectURL(file) : "");
+                      }}
+                      className="text-sm text-slate-600 dark:text-slate-300"
+                    />
+                    <p className="text-xs text-slate-400 mt-1">JPG, PNG ou WebP, até 2 MB. Opcional.</p>
+                  </div>
+                </div>
                 <button type="submit" disabled={studentsSaving || activeGroups.length === 0} className={`font-bold py-3 px-6 rounded-xl transition shadow-lg text-white hover:opacity-90 disabled:opacity-50 ${editingStudentId ? 'bg-secondary' : 'bg-primary'}`}>
                   {editingStudentId ? "Salvar" : "Adicionar"}
                 </button>
               </form>
+            </div>
+
+            <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-slate-200 dark:border-[#2a2a2a] shadow-sm p-6 mb-8">
+              <h3 className="font-bold text-slate-800 dark:text-white mb-1">Importar fotos do carômetro</h3>
+              <p className="text-sm text-slate-500 mb-3">Selecione as fotos dos alunos de uma vez. O sistema casa cada arquivo com o aluno pela matrícula no nome do arquivo, por exemplo <strong>202600123.jpg</strong>. Alunos sem matrícula cadastrada não são casados.</p>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={studentsSaving} onChange={handleCarometroImport} className="text-sm text-slate-600 dark:text-slate-300" />
+              {carometroReport && <p className="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">{carometroReport}</p>}
             </div>
 
             <div className="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-slate-200 dark:border-[#2a2a2a] shadow-sm overflow-hidden mb-8">
@@ -1454,12 +1544,18 @@ export default function InstitutionPanel() {
                   <div key={student.id} className={`p-4 flex justify-between items-center hover:bg-slate-50 dark:hover:bg-[#2a2a2a] ${selectedStudents.includes(student.id) ? 'bg-slate-50 dark:bg-[#2a2a2a]' : ''}`}>
                     <div className="flex items-center gap-4">
                       <input type="checkbox" checked={selectedStudents.includes(student.id)} onChange={() => handleToggleStudent(student.id)} className="w-4 h-4 cursor-pointer accent-primary" />
+                      <StudentPhoto name={student.name} photoPath={student.photoPath} className="w-12 h-12" />
                       <div>
                         <p className="font-bold text-slate-800 dark:text-white">{student.name}</p>
                         <p className="text-sm text-slate-500">{student.grade || "Sem turma"}{student.academicYear ? ` • Ano: ${student.academicYear}` : ""}{student.studentIdentifier ? ` • Matrícula: ${student.studentIdentifier}` : ""} • {student.status === "active" ? "Ativo" : "Inativo"}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
+                      {student.photoPath && (
+                        <button onClick={() => handleRemoveStudentPhoto(student)} disabled={studentsSaving} className="px-3 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#333333] rounded-lg transition">
+                          Remover foto
+                        </button>
+                      )}
                       <button onClick={() => handleEditStudentClick(student)} className="p-2 text-secondary hover:bg-slate-100 dark:hover:bg-[#333333] rounded-lg transition"><Pencil size={20} /></button>
                       <button onClick={() => handleToggleStudentStatus(student)} disabled={studentsSaving} className="px-3 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#333333] rounded-lg transition">
                         {student.status === "active" ? "Inativar" : "Ativar"}
