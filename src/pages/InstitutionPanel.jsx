@@ -18,6 +18,7 @@ import SchoolYearsSection from "../components/SchoolYearsSection.jsx"
 import TeamManagementSection from "../components/TeamManagementSection.jsx"
 import ExitReportsSection from "../components/ExitReportsSection.jsx"
 import { studentService } from "../services/studentService.js"
+import { parseStudentCsv } from "../services/studentCsvImport.js"
 import { academicGroupService } from "../services/academicGroupService.js"
 import { schoolYearService } from "../services/schoolYearService.js"
 import { availableStudents, pickupService } from "../services/pickupService.js"
@@ -89,7 +90,6 @@ export default function InstitutionPanel() {
 
   // --- 3.3 Gestão de Alunos ---
   const [studentFormName, setStudentFormName] = useState("");
-  const [studentFormBirthDate, setStudentFormBirthDate] = useState("");
   const [studentFormIdentifier, setStudentFormIdentifier] = useState("");
   const [studentFormGroupId, setStudentFormGroupId] = useState("");
   const [studentFormYearId, setStudentFormYearId] = useState("");
@@ -608,7 +608,7 @@ export default function InstitutionPanel() {
 
   async function handleSubmitStudent(e) {
     e.preventDefault();
-    if (!studentFormName.trim() || !studentFormGroupId || !studentFormBirthDate) return;
+    if (!studentFormName.trim() || !studentFormGroupId) return;
 
     setStudentsSaving(true);
     setStudentsError("");
@@ -616,7 +616,6 @@ export default function InstitutionPanel() {
     const result = editingStudentId
       ? await studentService.updateStudent(authorizedSchool.id, editingStudentId, {
         fullName: studentFormName,
-        birthDate: studentFormBirthDate,
         studentIdentifier: studentFormIdentifier,
         academicGroupId: studentFormGroupId,
         currentAcademicGroupId: current?.academicGroupId,
@@ -625,7 +624,6 @@ export default function InstitutionPanel() {
       })
       : await studentService.registerStudent(authorizedSchool.id, {
         fullName: studentFormName,
-        birthDate: studentFormBirthDate,
         studentIdentifier: studentFormIdentifier,
         academicGroupId: studentFormGroupId,
         schoolYearId: studentFormYearId || activeSchoolYear?.id || null
@@ -643,7 +641,6 @@ export default function InstitutionPanel() {
 
   function handleEditStudentClick(student) {
     setStudentFormName(student.name);
-    setStudentFormBirthDate(student.birthDate ? String(student.birthDate).slice(0, 10) : "");
     setStudentFormIdentifier(student.studentIdentifier || "");
     setStudentFormGroupId(student.academicGroupId || "");
     setStudentFormYearId(student.schoolYearId || activeSchoolYear?.id || "");
@@ -653,7 +650,6 @@ export default function InstitutionPanel() {
 
   function handleCancelStudentEdit() {
     setStudentFormName("");
-    setStudentFormBirthDate("");
     setStudentFormIdentifier("");
     setStudentFormGroupId("");
     setStudentFormYearId(activeSchoolYear?.id || "");
@@ -725,7 +721,7 @@ export default function InstitutionPanel() {
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target.result;
-      const lines = text.split('\n');
+      const importedRows = parseStudentCsv(text);
       const newStudents = [];
       const newClasses = [];
       let studentsAddedCount = 0;
@@ -734,12 +730,7 @@ export default function InstitutionPanel() {
       const existingClasses = [...school.classes];
       const existingStudents = [...school.studentsList];
 
-      lines.forEach((line, index) => {
-        if (!line.trim() || (index === 0 && line.toLowerCase().includes("nome"))) return;
-
-        const columns = line.split(/[;,]/);
-        const name = columns[0] ? columns[0].trim() : "";
-        const grade = columns[1] ? columns[1].trim() : "";
+      importedRows.forEach(({ name, grade }) => {
 
         let classObj = null;
         if (grade) {
@@ -1379,19 +1370,6 @@ export default function InstitutionPanel() {
                   <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Nome completo</label>
                   <input type="text" required value={studentFormName} onChange={e => setStudentFormName(e.target.value)} className="w-full border border-slate-200 dark:border-[#2a2a2a] rounded-xl p-3 outline-none focus:border-primary bg-white dark:bg-[#1a1a1a] dark:text-white" />
                 </div>
-                <div className="w-44">
-                  <label htmlFor="student-birth-date" className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Data de Nascimento</label>
-                  <input
-                    id="student-birth-date"
-                    type="date"
-                    name="birth_date"
-                    required
-                    max={new Date().toISOString().slice(0, 10)}
-                    value={studentFormBirthDate}
-                    onChange={e => setStudentFormBirthDate(e.target.value)}
-                    className="w-full border border-slate-200 dark:border-[#2a2a2a] rounded-xl p-3 outline-none focus:border-primary bg-white dark:bg-[#1a1a1a] dark:text-white"
-                  />
-                </div>
                 <div className="w-36">
                   <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Matrícula</label>
                   <input type="text" value={studentFormIdentifier} onChange={e => setStudentFormIdentifier(e.target.value)} placeholder="Opcional" className="w-full border border-slate-200 dark:border-[#2a2a2a] rounded-xl p-3 outline-none focus:border-primary bg-white dark:bg-[#1a1a1a] dark:text-white" />
@@ -1588,7 +1566,7 @@ export default function InstitutionPanel() {
               <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">Importar Arquivo CSV</h3>
               <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-md">
                 Salve sua planilha do Excel no formato <strong>CSV (separado por vírgulas)</strong>.
-                O arquivo precisa ter duas colunas: <strong>Nome</strong> e <strong>Turma</strong>.
+                O arquivo precisa ter duas colunas: <strong>Nome</strong> e <strong>Turma</strong>. Outras colunas são ignoradas; não inclua data de nascimento nem outros dados do aluno.
               </p>
 
               <div className="w-full bg-slate-50 dark:bg-[#1a1a1a] border-2 border-dashed border-slate-300 dark:border-[#333333] rounded-2xl p-8 hover:bg-slate-100 dark:hover:bg-[#2a2a2a] hover:border-primary transition cursor-pointer relative">

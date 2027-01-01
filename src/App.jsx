@@ -6,6 +6,7 @@ import InstitutionsManager from "./pages/InstitutionsManager"
 import TenantPanelGate from "./pages/TenantPanelGate"
 import TvDisplay from "./pages/TvDisplay"
 import AcceptInvite from "./pages/AcceptInvite"
+import LegalPage from "./pages/LegalPage"
 import { PlatformAdminProvider } from "./contexts/PlatformAdminProvider"
 import { TenantSessionProvider } from "./contexts/TenantSessionProvider"
 
@@ -24,6 +25,8 @@ export default function App() {
             <Route path="/painel" element={<TenantPanelGate />} />
             <Route path="/tv" element={<TvDisplay />} />
             <Route path="/accept-invite" element={<AcceptInvite />} />
+            <Route path="/termos" element={<LegalPage slug="termos" />} />
+            <Route path="/privacidade" element={<LegalPage slug="privacidade" />} />
           </Routes>
         </BrowserRouter>
       </TenantSessionProvider>
