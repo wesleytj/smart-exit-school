@@ -705,10 +705,12 @@ describe('P1 Exit History Repository (pickupEventRepository.listHistoryBySchool)
       }
     })
 
+    // Recent range relative to today (< 30 days), so the test never expires
+    const now = Date.now()
     const res = await pickupEventRepository.listHistoryBySchool({
       schoolId: SCHOOL_ID,
-      from: '2026-10-22T00:00:00.000Z', // Recent date (< 30 days)
-      to: '2026-10-22T23:59:59.999Z'
+      from: new Date(now - 24 * 60 * 60 * 1000).toISOString(),
+      to: new Date(now).toISOString()
     })
     restore()
 

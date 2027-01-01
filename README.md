@@ -203,6 +203,10 @@ O Smart Exit School é governado compulsoriamente pelo protocolo operacional **A
 
 ---
 
+## Manual do Usuário
+
+* [Manual do Usuário](docs/manual-do-usuario.md) — Passo a passo simples para a escola começar: primeiro acesso, implantação, convites, rotina diária de saída, telão, relatórios e problemas comuns.
+
 ## 8. Documentação Técnica & ADRs
 
 ### 8.1 Manuais Técnicos Oficiais

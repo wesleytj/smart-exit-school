@@ -230,11 +230,17 @@ export default function InstitutionsManager() {
   }
 
   async function handleDelete(id) {
-    if (window.confirm("Tem certeza que deseja excluir esta instituição? Todos os dados serão perdidos.")) {
+    const institution = institutions.find(school => school.id === id)
+    const typedName = window.prompt(
+      `Excluir esta instituição apaga todos os dados dela e não pode ser desfeito.\n\nPara confirmar, digite exatamente o nome da instituição:\n${institution?.name ?? ""}`
+    )
+    if (typedName !== null && institution && typedName.trim() === institution.name) {
       const deleted = await schoolService.deleteSchool(id)
       if (deleted) {
         await loadInstitutions()
       }
+    } else if (typedName !== null) {
+      window.alert("Nome não confere. A instituição NÃO foi excluída.")
     }
     setDropdownOpenId(null)
   }
